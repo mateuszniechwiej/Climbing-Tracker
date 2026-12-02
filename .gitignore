@@ -1,4 +1,15 @@
+# Python and Django
+.venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
 # Logs
+
 logs
 *.log
 npm-debug.log*
@@ -23,7 +34,6 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
-.env*
 
 # Playwright
 /test-results/

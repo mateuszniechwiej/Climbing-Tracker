@@ -4,97 +4,332 @@
 
 ![CI](https://github.com/mateuszniechwiej/Climbing-Tracker/actions/workflows/ci.yml/badge.svg)
 
-Personal React app to log indoor sessions (grades, dates), track progress. Built to master hooks while serving my gym routine.
+A personal full-stack climbing application designed to log climbing sessions, track grades and monitor progress over time.
 
-## Status
-✅ Deployed (March 2026)
+Originally developed as a React application, the project is now being extended with a Django backend and PostgreSQL database.
 
-## Deployment
-- **Vercel**: https://climbing-tracker-red.vercel.app/
-- **GitHub Repository**: https://github.com/mateuszniechwiej/Climbing-Tracker
+## Project Status
 
-## File Structure
+- ✅ React frontend deployed (March 2026)
+- ✅ Automated testing and CI workflows
+- ✅ Django backend initialized (December 2026)
+- ✅ PostgreSQL database connected
+- ✅ Initial database migrations applied
+- 🚧 REST API and frontend integration in development
+
+The current live demo uses client-side IndexedDB storage.
+
+## Technology Stack
+
+### Frontend
+
+- React
+- JavaScript
+- Tailwind CSS
+- IndexedDB
+- Vitest
+- Playwright
+- ESLint
+
+### Backend
+
+- Python 3.12
+- Django 5.2 LTS
+- PostgreSQL 17
+- Psycopg 3
+- Docker
+
+### DevOps
+
+- Git and GitHub
+- GitHub Actions
+- Vercel
+- Environment-based configuration
+
+## Project Structure
+
 ```text
-src/
-├── components/
-│ ├── AddSession.jsx # Form inputs
-│ ├── SessionList.jsx # Badge display
-│ └── Stats.jsx # Later
-├── App.jsx # State hub
-├── index.css # Tailwind
-└── main.jsx
+Climbing-Tracker/
+├── src/
+│   ├── components/
+│   │   ├── AddSession.jsx
+│   │   ├── SessionList.jsx
+│   │   └── Stats.jsx
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+├── api/
+│   ├── config/
+│   │   ├── __init__.py
+│   │   ├── settings.py
+│   │   ├── urls.py
+│   │   ├── asgi.py
+│   │   └── wsgi.py
+│   ├── manage.py
+│   └── requirements.txt
+├── tests/
+├── .github/
+│   └── workflows/
+├── .gitignore
+└── README.md
 ```
 
-## Features Plan
-| Step | Feature | Status |
-|------|---------|--------|
-| 1 | useState sessions array | ✅ Done |
-| 2 | AddSession form | ✅ Done |
-| 3 | IndexedDB persist (cache-proof) | ✅ Done |
-| 4 | Grade colors (gym board) | ✅ Done |
-| 5 | Stats (total climbs) | ✅ Done |
-| 6 | Vercel deploy | ✅ Done |
-| 7 | Delete session button | ✅ Done |
-| 8 | CSV export and import| ✅ Done |
-| 9 | Edit sessions | ✅ Done |
-| 10 | Unit tests (Vitest) | ✅ Done |
-| 11 | E2E tests (Playwright) | ✅ Done |
-| 12 | ESLint + react-hooks rules | ✅ Done |
-| 13 | GitHub Actions CI | ✅ Done |
-| 14 | PropTypes validation | ✅ Done |
+## Frontend Features
 
-## Local Setup
+| Feature | Status |
+|---------|--------|
+| React state management | ✅ Done |
+| Add climbing sessions | ✅ Done |
+| IndexedDB persistence | ✅ Done |
+| Climbing grade colours | ✅ Done |
+| Session statistics | ✅ Done |
+| Delete sessions | ✅ Done |
+| Edit sessions | ✅ Done |
+| CSV export and import | ✅ Done |
+| Unit tests (Vitest) | ✅ Done |
+| E2E tests (Playwright) | ✅ Done |
+| ESLint and React Hooks rules | ✅ Done |
+| PropTypes validation | ✅ Done |
+| GitHub Actions CI | ✅ Done |
+| Vercel deployment | ✅ Done |
+
+## Backend Roadmap
+
+| Feature | Status |
+|---------|--------|
+| Python virtual environment | ✅ Done |
+| Django project initialization | ✅ Done |
+| PostgreSQL configuration | ✅ Done |
+| Environment-based credentials | ✅ Done |
+| Initial database migrations | ✅ Done |
+| Dependency management | ✅ Done |
+| Climbing application and models | 📋 Planned |
+| Django REST Framework | 📋 Planned |
+| CRUD API endpoints | 📋 Planned |
+| User authentication | 📋 Planned |
+| Frontend and API integration | 📋 Planned |
+| Backend automated testing | 📋 Planned |
+| Backend CI integration | 📋 Planned |
+| Backend deployment | 📋 Planned |
+
+## Local Development
+
+### Frontend Setup
+
+From the repository root:
+
 ```bash
-npm i # npm install
+npm install
 npm run dev -- --host
 ```
 
-## Testing & Linting
-Run unit tests with Vitest:
+### Backend Setup
+
+Prerequisites:
+
+- Python 3.12
+- Docker
+- PostgreSQL 17
+
+Create and activate a virtual environment:
+
+```bash
+cd api
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install Python dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### PostgreSQL Setup
+
+Set the database password:
+
+```bash
+read -rsp "Database password: " DB_PASSWORD
+export DB_PASSWORD
+echo
+```
+
+Create a local PostgreSQL container:
+
+```bash
+docker run --name pg17 \
+  -e POSTGRES_PASSWORD="$DB_PASSWORD" \
+  -e POSTGRES_DB=climbing_tracker \
+  -p 127.0.0.1:5432:5432 \
+  -v climbing_pgdata:/var/lib/postgresql/data \
+  -d postgres:17
+```
+
+If the container already exists, start it instead:
+
+```bash
+docker start pg17
+```
+
+If the existing container does not contain the project database, create it:
+
+```bash
+docker exec -it pg17 createdb -U postgres climbing_tracker
+```
+
+### Environment Variables
+
+Configure the database credentials:
+
+```bash
+export DB_USER=postgres
+
+read -rsp "Database password: " DB_PASSWORD
+export DB_PASSWORD
+echo
+```
+
+The password must match the existing PostgreSQL user's password.
+
+Generate a local Django secret key:
+
+```bash
+export DJANGO_SECRET_KEY="$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')"
+```
+
+These environment variables are available for the current terminal session only. Generating a new secret key may invalidate existing signed sessions and tokens.
+
+### Database Migrations
+
+Apply existing migrations:
+
+```bash
+python manage.py migrate
+```
+
+Check migration status:
+
+```bash
+python manage.py showmigrations
+```
+
+When Django models are modified, generate new migrations:
+
+```bash
+python manage.py makemigrations
+```
+
+Apply the generated migrations:
+
+```bash
+python manage.py migrate
+```
+
+### Run the Backend
+
+Start the Django development server:
+
+```bash
+python manage.py runserver
+```
+
+The backend is available locally at:
+
+http://127.0.0.1:8000/
+
+## Testing and Linting
+
+Run frontend commands from the repository root.
+
+### Unit Tests
+
 ```bash
 npm test
 ```
-Open the Vitest UI for an interactive test runner:
+
+### Vitest Interactive UI
+
 ```bash
 npm run test:ui
 ```
-Run test coverage:
+
+### Test Coverage
+
 ```bash
 npm run test:coverage
 ```
-Run ESLint across the source files:
+
+### ESLint
+
 ```bash
 npm run lint
 ```
 
-## Playwright E2E
-End-to-end tests are defined under `tests/e2e` and use `playwright.config.js`.
+### Django System Checks
 
-Install browser dependencies once:
+From the `api` directory:
+
+```bash
+python manage.py check
+```
+
+## Playwright E2E Testing
+
+End-to-end tests are located under `tests/e2e` and configured through `playwright.config.js`.
+
+Install browser dependencies:
+
 ```bash
 npx playwright install --with-deps
 ```
+
 Run the full Playwright suite:
+
 ```bash
 npx playwright test
 ```
 
-## CI workflows
-There are two GitHub Actions workflows:
-- `.github/workflows/ci.yml`: runs lint and unit tests using `npm test -- --run`
-- `.github/workflows/playwright.yml`: runs Playwright E2E tests with browser installation and uploads the `playwright-report/` artifact
+## Continuous Integration
+
+GitHub Actions workflows:
+
+- `.github/workflows/ci.yml`: runs ESLint and unit tests using `npm test -- --run`.
+- `.github/workflows/playwright.yml`: runs Playwright E2E tests and uploads the `playwright-report/` artifact.
+
+Backend CI integration is planned.
 
 ## Deployment
-github - 
-```bash 
-npm run deploy
 
+- **Frontend:** [Vercel](https://climbing-tracker-red.vercel.app/)
+- **Repository:** [GitHub](https://github.com/mateuszniechwiej/Climbing-Tracker)
+- **Backend:** Local development
+
+### GitHub Deployment
+
+```bash
+npm run deploy
 ```
-vercel - 
+
+### Vercel Production Deployment
+
 ```bash
 vercel --prod
 ```
-![CI](https://github.com/mateuszniechwiej/Climbing-Tracker/actions/workflows/ci.yml/badge.svg)
+
+## Security and Configuration
+
+Sensitive credentials are managed through environment variables and must not be committed to version control.
+
+The following files and directories are excluded through `.gitignore`:
+
+- Python virtual environments
+- Python cache files
+- Local database files
+- Environment files
+
+The current Django configuration is intended for local development, not production.
 
 ## Attribution
+
 Climbing icon by [Freepik](https://www.flaticon.com/free-icons/climbing) from [Flaticon](https://www.flaticon.com/).
