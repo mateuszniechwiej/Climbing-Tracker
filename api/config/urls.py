@@ -16,7 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from climbing.views import ClimbingSessionsListView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("api/sessions", ClimbingSessionsListView.as_view(), name="climbing-session-list")
 ]
