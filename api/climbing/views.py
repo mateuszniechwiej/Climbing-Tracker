@@ -1,11 +1,11 @@
 from django.shortcuts import render
-from rest_framework.generics import ListAPIView
+from rest_framework.generics import ListCreateAPIView
 from rest_framework.permissions import IsAuthenticated
 
 from .models import ClimbingSession
 from .serializers import ClimbingSessionSerializer
 
-class ClimbingSessionsListView(ListAPIView):
+class ClimbingSessionsListView(ListCreateAPIView):
     serializer_class = ClimbingSessionSerializer
     permission_classes = [IsAuthenticated]
 
@@ -16,6 +16,9 @@ class ClimbingSessionsListView(ListAPIView):
             .prefetch_related("climbs")
             .order_by("-date", "-id")
         )
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
     
 
 
