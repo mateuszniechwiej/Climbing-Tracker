@@ -5,6 +5,7 @@ import AddSession from './components/AddSession'
 import SessionList from './components/SessionList'
 import Stats from './components/Stats';
 import usePersistentSessions from './hooks/usePersistentSessions';
+import BackendSessions from './components/BackendSessions';
 
 function App() {
   const [sessions, saveSession, deleteSession, updateSession] = usePersistentSessions();
@@ -63,6 +64,7 @@ function App() {
         </section>
 
         <section id="stats" className="scroll-mt-24 mt-8">
+          <BackendSessions />
           <Stats sessions={sessions} saveSession={saveSession} updateSession={updateSession} />
         </section>
 
