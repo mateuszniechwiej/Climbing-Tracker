@@ -16,14 +16,14 @@ function App() {
   const filteredSessions = sessions.filter(session => {
     if (!selectedColor) return true;
     const sessionColor = session.climbs?.some(c => c.color === selectedColor);
-    return sessionColor    
+    return sessionColor
   });
 
   const handleSelectedColor = (climb) => {
-    
+
     setSelectedColor(climb);
   }
-  const handleAddSession = (formData) => {
+  const handleAddSession = async (formData) => {
     const newSession = {
       climbs: formData.climbs,
       date: formData.date,
@@ -32,8 +32,39 @@ function App() {
     };
 
     saveSession(newSession);
+
+    const payload = {
+      ...newSession,
+      climbs: newSession.climbs.map((climb) => ({
+        color: climb.color,
+        grade_difficulty: climb.gradeDifficulty,
+        count: Number(climb.count),
+      })),
+    };
+
+    const csrfToken = document.cookie
+      .split('; ')
+      .find((cookie) => cookie.startsWith('csrftoken='))
+      ?.slice('csrftoken='.length);
+
+    try {
+      const response = await fetch('/api/sessions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(csrfToken && { 'X-CSRFToken': csrfToken }),
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        alert(`Django returned ${response.status}: ${await response.text()}`);
+      }
+    } catch {
+      alert('Could not reach Django.');
+    }
   };
-  
+
   const handleEdit = (session) => {
     setEditSession(session);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -69,14 +100,14 @@ function App() {
         </section>
 
         <section id="sessions" className="scroll-mt-24 mt-8">
-          <SessionList 
-            sessions={filteredSessions} 
-            allSessions={sessions} 
-            onDelete={deleteSession} 
-            onEdit={handleEdit} 
-            filter={handleSelectedColor} 
+          <SessionList
+            sessions={filteredSessions}
+            allSessions={sessions}
+            onDelete={deleteSession}
+            onEdit={handleEdit}
+            filter={handleSelectedColor}
             selectedColor={selectedColor}
-            onColorFilter={setSelectedColor} 
+            onColorFilter={setSelectedColor}
           />
         </section>
       </main>
